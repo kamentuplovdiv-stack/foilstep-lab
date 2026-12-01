@@ -53,15 +53,16 @@ jobs:
           android {
            namespace 'bg.foilstep.lab'
            compileSdk 35
-           defaultConfig { applicationId 'bg.foilstep.lab.v1919'; minSdk 26; targetSdk 34; versionCode 191901; versionName '1.9.19-separate' }
-           buildTypes { release { minifyEnabled false } }
+           defaultConfig { applicationId 'bg.foilstep.lab.v1921'; minSdk 26; targetSdk 35; versionCode 192101; versionName '1.9.21-separate' }
+           signingConfigs { release { storeFile file('release.jks'); storePassword System.getenv('FOIL_KEY_PASSWORD'); keyAlias 'foilstep'; keyPassword System.getenv('FOIL_KEY_PASSWORD') } }
+           buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
            compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
           }
           EOAPP
           cat > android/app/src/main/AndroidManifest.xml <<'EOMAN'
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-           <application android:allowBackup="true" android:label="FoilStep Lab 1.9.19"
+           <application android:allowBackup="true" android:label="FoilStep Lab 1.9.21"
               android:icon="@drawable/foilstep_icon"
               android:theme="@android:style/Theme.Material.Light.NoActionBar"
               android:usesCleartextTraffic="false">
@@ -176,25 +177,29 @@ jobs:
            <path android:fillColor="#F6C34C" android:pathData="M70,73h13v13h-13z"/>
           </vector>
           EOICON
-      - name: Compile APK
+      - name: Compile signed release APK
         working-directory: android
-        run: gradle --no-daemon :app:assembleDebug
+        run: |
+          export FOIL_KEY_PASSWORD="$(openssl rand -hex 24)"
+          keytool -genkeypair -keystore app/release.jks -storepass "$FOIL_KEY_PASSWORD" -keypass "$FOIL_KEY_PASSWORD" -alias foilstep -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=FoilStep Lab"
+          gradle --no-daemon :app:assembleRelease
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/release/app-release.apk
       - name: Verify APK contains offline HTML
         run: |
-          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep 'assets/index.html'
-          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep 'assets/icon-192.png'
-          test $(stat -c%s android/app/build/outputs/apk/debug/app-debug.apk) -gt 45000
+          unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/index.html'
+          unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/icon-192.png'
+          test $(stat -c%s android/app/build/outputs/apk/release/app-release.apk) -gt 45000
       - name: Name APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk FoilStep_Lab_V1.9.19_Compact_Full_Strip.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk FoilStep_Lab_V1.9.21_Compact_Full_Strip.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: FoilStep_Lab_V1.9.19_Compact_Full_Strip_APK
-          path: FoilStep_Lab_V1.9.19_Compact_Full_Strip.apk
+          name: FoilStep_Lab_V1.9.21_Compact_Full_Strip_APK
+          path: FoilStep_Lab_V1.9.21_Compact_Full_Strip.apk
       - name: Publish downloadable APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.9.19-android-separate
-          name: FoilStep Lab Android V1.9.19 (separate install)
-          body: 'Offline Android APK installed separately from old FoilStep Lab (different Android application ID). This DOES NOT update or remove the original app; export JSON backups there and import into the new app. Signed with a runner-generated debug key, so for future in-place updates a stable signing key will be needed.'
-          files: FoilStep_Lab_V1.9.19_Compact_Full_Strip.apk
+          tag_name: v1.9.21-android-separate
+          name: FoilStep Lab Android V1.9.21 (separate install)
+          body: 'Offline Android APK installed separately from old FoilStep Lab (different Android application ID). This DOES NOT update or remove the original app; export JSON backups there and import into the new app. Signed with a newly generated release key; future in-place updates require a persistent signing key.'
+          files: FoilStep_Lab_V1.9.21_Compact_Full_Strip.apk
