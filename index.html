@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="theme-color" content="#101a31"/>
-<title>FoilStep Lab V1.9.19 · цяла лента и по-компактен изглед</title>
+<title>FoilStep Lab V1.9.20 · цяла лента и по-компактен изглед</title>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="apple-touch-icon" href="./icon-192.png"/>
 <meta name="mobile-web-app-capable" content="yes"/>
@@ -252,11 +252,11 @@ tbody td .input{width:100%;min-width:0;font-size:16px}
 .nested-profile .profile-warning{font-size:11px;color:#8e5a16;line-height:1.5}
 @media(max-width:640px){.nested-suite{grid-template-columns:1fr}}
 
-/* V1.9.19 compact full-strip-only visualization */
+/* V1.9.20 compact full-strip-only visualization */
 .manual-simbox{padding:12px!important;margin-top:13px!important;background:#fbfdff}
 .strip-heading{gap:8px;margin-bottom:8px}.strip-heading h3{margin:0;font-size:16px}.strip-heading .sub{margin:2px 0 0;font-size:12px}.strip-zoom{gap:5px}.strip-zoom .mini{min-width:36px;min-height:36px;padding:3px 8px}.strip-status{font-size:12px;color:#42608b;margin:6px 0 8px;line-height:1.4}#smartFoilPreview{min-height:90px}.sim-legend{margin-top:7px}@media(max-width:540px){.manual-simbox{padding:9px!important}.strip-heading h3{font-size:15px}.strip-zoom .tag{font-size:11px}}
 
-/* V1.9.19 reduced scroll on mobile */
+/* V1.9.20 reduced scroll on mobile */
 .base-option-group{grid-column:1/-1;border:1px solid #dce5f2;border-radius:10px;padding:8px 11px;background:#f7faff;margin-bottom:3px}
 .base-option-group>summary{cursor:pointer;color:#2752a0;font-weight:750;font-size:13px;min-height:30px;padding:5px 1px}
 .base-option-group>.variant-list{margin:10px 0 4px}
@@ -288,7 +288,7 @@ tbody td .input{width:100%;min-width:0;font-size:16px}
 <body class="is-relations">
 <header>
  <div class="eyebrow">ИНТЕРАКТИВЕН КАЛКУЛАТОР · ОФЛАЙН</div>
- <h1>FoilStep Lab <span class="version">V1.9.19 TEST</span></h1>
+ <h1>FoilStep Lab <span class="version">V1.9.20 TEST</span></h1>
  <p>X/Y отпечатъци · автоматичен и ръчен режим · последователност с повторения</p>
 </header>
 <div id="runtimeWarning" role="alert" style="max-width:1200px;margin:12px auto 0;padding:13px 16px;border:2px solid #e0ab37;border-radius:10px;background:#fff4cf;color:#654719;font-size:14px;line-height:1.5"><strong>⚠ Интерактивните функции не са активни.</strong> Този преглед на HTML не изпълнява JavaScript. Вграденият преглед на файла не изпълнява JavaScript. <a href="https://kamentuplovdiv-stack.github.io/foilstep-lab/?v=1.9.12" target="_blank" rel="noopener noreferrer" style="font-weight:800;color:#124aac;text-decoration:underline">Отвори работещата уеб версия в Chrome</a>. Тук добавянето и Y отметките са недостъпни.</div>
@@ -486,7 +486,7 @@ tbody td .input{width:100%;min-width:0;font-size:16px}
   </div>
  </div>
  <details class="panel more"><summary><strong>Кратко обяснение и ограничения</strong></summary><div class="small" style="padding-top:12px;color:#55677d">Елементите се копират през дължината на изрезката. Програмата сравнява постоянна стъпка и евристично подреждане на последователни подавания: по X се спазва луфтът, освен когато елементите са достатъчно разделени по Y. Това е независим тестов модел, а не софтуерът на BOBST. Няма връзка с машината и не отчита всички нейни ограничения; сверявай реалните настройки с OACS.</div></details>
- <p class="footer">FoilStep Lab V1.9.19 · 11 основни и 12 N профила · Цяла лента · Проекти JSON · Офлайн · Не управлява машината.</p>
+ <p class="footer">FoilStep Lab V1.9.20 · 11 основни и 12 N профила · Цяла лента · Проекти JSON · Офлайн · Не управлява машината.</p>
 </main>
 <script>
 'use strict';
@@ -826,7 +826,7 @@ function smartRenderVariants(){
   const need=v.gap+(v.error||0);
   if(!v.valid)return `<article class="variant-card"><b class="variant-title">${name}</b><p class="variant-notice">${details}<br>Не е намерена и напълно проверена схема с междина поне ${nfmt(need,1)} mm в обхвата на търсенето.</p></article>`;
   const same=Math.abs(v.avg-best)<EPS, selected=smartSelectedId===v.id;
-  const strokes=v.blocks.map((b,k)=>`<div>${k+1}. ${nfmt(b.advance,2)} mm × ${b.count} път${b.count===1?'':'и'}</div>`).join('');
+  const strokes=compactConstantBlocks(v.blocks).map((b,k)=>`<div>${k+1}. ${nfmt(b.advance,2)} mm × ${b.count} път${b.count===1?'':'и'}</div>`).join('');
   const real=v.clearance?.complete?v.clearance.near2.distance:NaN;
   return `<article class="variant-card ${selected?'is-chosen':''} ${same?'best-geom':''}">
     <span class="variant-title">${name}</span>
@@ -836,7 +836,7 @@ function smartRenderVariants(){
     <div class="variant-strokes">${strokes}</div>
     <div class="variant-clearance"><b>${relationalMode()?'Изчислена междина за застъпващите се по Y':'Най-малка измерена 2D междина'}: ${formatGap(real)}</b><small>Цел ${nfmt(v.gap,1)} mm + резерв за грешка ${nfmt(v.error||0,1)} mm = изисквани ${nfmt(need,1)} mm · след резерва остават ${nfmt(Math.max(0,real-(v.error||0)),3)} mm</small></div>
     ${relationalMode()?'<small class="variant-notice">⚠ Условен вариант: провери действителното Y разделяне на немаркираните двойки преди употреба.</small>':''}
-    <small class="variant-notice">${v.blocks.length===1?'Постоянно подаване, без изчистващ ход':`Период от ${v.steps.length} хода · +${nfmt(v.extra,1)} mm при изчистване`}</small>
+    <small class="variant-notice">${compactConstantBlocks(v.blocks).length===1?'Постоянно подаване, без изчистващ ход':`Период от ${v.steps.length} хода · +${nfmt(v.extra,1)} mm при изчистване`}</small>
     ${same?'<span class="best-tag">Най-нисък намерен среден разход</span>':''}
     <button type="button" data-variant="${v.id}" ${selected?'class="selected"':''}>${selected?'✓ Избран':'Избери вариант'}</button>
    </article>`;
@@ -949,6 +949,16 @@ function chooseNested12(index){
  if(!v?.best){$('smartVariantStatus').textContent='Няма изчислен кандидат за този профил.';return;}
  smartNestedLast=v;nestedChosenGap=v.gap;nestedChosenMinC=v.minC;
  const b=v.best;
+ if(b.a===b.b&&b.b===b.c){
+  setNestedManualMode(false);
+  const blocks=[{advance:b.a,count:1}];
+  smartSetBlocks(blocks);
+  $('manualSafety').value=String(v.gap);$('manualError').value='0';
+  smartSelectedId=12;smartAutomatic=true;
+  smartResult(blocks,'№12 · постоянно подаване'+(v.gap<=EPS?' · само диагностика':''),nestedManualSettings());
+  $('smartChosenGap').textContent='№12 · постоянно подаване · луфт '+nfmt(v.gap,1)+' mm'+(v.gap<=EPS?' · само диагностика':'');
+  smartRenderVariants();renderNestedProfiles();return;
+ }
  smartSetBlocks([{advance:b.a,count:b.n+1},{advance:b.b,count:b.n},{advance:b.c,count:1}]);
  $('smartNestedN').value=String(b.n);
  setNestedManualMode(true,v.gap<=EPS?'diagnostic':'safe');
@@ -966,10 +976,11 @@ function smartSelectVariant(id){
  // Standard selections reset the alternating nested mode.
  setNestedManualMode(false);
  if(smartNestedOptions.length)renderNestedProfiles();
- smartSetBlocks(variant.blocks);
+ const blocks=compactConstantBlocks(variant.blocks);
+ smartSetBlocks(blocks);
  smartSelectedId=variant.id;
  const current=smartSettings();
- smartResult(variant.blocks,`Вариант ${variant.id}: 2D междина ${nfmt(variant.gap,1)} mm, грешка ${nfmt(variant.error,1)} mm, изчистване +${nfmt(variant.extra,1)} mm`,{...current,gap:variant.gap,error:variant.error,extra:variant.extra});
+ smartResult(blocks,`Вариант ${variant.id}: 2D междина ${nfmt(variant.gap,1)} mm, грешка ${nfmt(variant.error,1)} mm, изчистване +${nfmt(variant.extra,1)} mm`,{...current,gap:variant.gap,error:variant.error,extra:variant.extra});
  smartRenderVariants();
  $('smartChosenGap').textContent=`№ ${variant.id} · 2D минимум ${nfmt(variant.gap,1)} mm + грешка ${nfmt(variant.error,1)} mm`;
 }
@@ -988,6 +999,7 @@ function smartReadBlocks(){
  if(blocks.reduce((s,b)=>s+b.count,0)>250)throw Error('Периодът е твърде дълъг за геометричната проверка.');
  return blocks;
 }
+function compactConstantBlocks(blocks){return blocks.length&&blocks.every(b=>b.advance===blocks[0].advance)?[{advance:blocks[0].advance,count:1}]:blocks;}
 function smartExpand(blocks){return blocks.flatMap(b=>Array(b.count).fill(b.advance));}
 function smartSetBlocks(blocks){
  for(let i=0;i<3;i++){
@@ -1222,12 +1234,13 @@ function smartRunOptimized(){
   readState();const settings=smartSettings(),r=solve(state);
   const found=smartOptimize(r.shapes,{...settings,gap:settings.gap+(settings.error||0)});
   if(!found||!found.blocks)throw Error('Не е намерена допустима ръчна схема в зададените граници.');
-  smartSetBlocks(found.blocks);
+  const blocks=compactConstantBlocks(found.blocks);
+  smartSetBlocks(blocks);
   smartSelectedId=null;
   if(smartVariants.length)smartRenderVariants();
   $('smartChosenGap').textContent='Мой минимум: '+nfmt(settings.gap,1)+' mm + грешка '+nfmt(settings.error,1)+' mm';
   smartAutomatic=true;
-  smartResult(found.blocks,`Автоматично намерен проверен кандидат (изпробвани ${found.tested} схеми; не е доказан глобален минимум)`);
+  smartResult(blocks,`Автоматично намерен проверен кандидат (изпробвани ${found.tested} схеми; не е доказан глобален минимум)`);
  }catch(err){$('smartStatus').className='status error';$('smartStatus').textContent=err.message;}
 }
 function smartRunCheck(){
@@ -2097,14 +2110,15 @@ function renderNestedProfiles(message=''){
   if(!v.best)return '<article class="nested-profile nested-mini">'+title+'<small class="profile-warning">Няма допустим кандидат в този диапазон.</small><details><summary>Изчисления</summary><small>N=1…'+v.maxN+' · '+v.checked+' проверки.</small></details></article>';
   const b=v.best,chosen=smartSelectedId===12&&smartNestedLast===v;
   const caution=v.gap<=EPS?'⚠ Луфт 0 mm: възможно допиране. Само диагностика.':'⚠ Само геометричен луфт; не включва действителна грешка на машината.';
-  const values=[b.a,b.b,b.c].map((k,j)=>'<span><small>Ред '+(j+1)+'</small><b>'+nfmt(k,2)+'</b><small> mm</small></span>').join('');
+  const constant=b.a===b.b&&b.b===b.c;
+  const values=(constant?[b.a]:[b.a,b.b,b.c]).map((k,j)=>'<span><small>Ред '+(j+1)+'</small><b>'+nfmt(k,2)+'</b><small> mm</small></span>').join('');
   return '<article class="nested-profile nested-mini'+(chosen?' is-chosen':'')+'">'+
-    '<div class="nested-mini-top"><div>'+title+'<small>N = '+b.n+' · '+b.steps.length+' хода</small></div><strong class="profile-avg">'+nfmt(b.avg,3)+'<small> mm/ход</small></strong></div>'+
+    '<div class="nested-mini-top"><div>'+title+'<small>'+(constant?'Постоянно подаване · 1 ход':'N = '+b.n+' · '+b.steps.length+' хода')+'</small></div><strong class="profile-avg">'+nfmt(b.avg,3)+'<small> mm/ход</small></strong></div>'+
     '<div class="nested-mini-feeds">'+values+'</div>'+
     '<div class="nested-mini-bottom"><small>Измерена междина: '+nfmt(b.clearance.near2.distance,3)+' mm'+(Math.abs(b.avg-minAvg)<=EPS?' · най-ниско намерено':'')+'</small>'+
     '<button type="button" data-nested-index="'+i+'">'+(chosen?'✓ Избран':'Избери')+'</button></div>'+
     '<details class="nested-mini-more"><summary>Повторения и ограничения</summary>'+
-    '<p>Ред 1: '+(b.n+1)+' пъти · ред 2: '+b.n+' пъти · ред 3: 1 път. Общо '+nfmt(b.sum,2)+' mm за периода.</p>'+
+    (constant?'<p>Ред 1: 1 път. Общо '+nfmt(b.a,2)+' mm за периода.</p>':'<p>Ред 1: '+(b.n+1)+' пъти · ред 2: '+b.n+' пъти · ред 3: 1 път. Общо '+nfmt(b.sum,2)+' mm за периода.</p>')+
     '<p>'+caution+(relationalMode()?' Y-разделянето е условно по отметките.':'')+'</p>'+
     '<p>'+(v.limited?'Ограничена извадка. ':'')+'N=1…'+v.maxN+' · '+v.checked+' проверки. Няма доказан абсолютен минимум.'+(b.provenance?' Допустим кандидат, открит в профил '+esc(b.provenance)+'.':'')+'</p>'+
     '</details></article>';
